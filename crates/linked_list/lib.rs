@@ -1,12 +1,14 @@
 #[path = "test/test_linked_list.rs"]
 mod test_linked_list;
 
-// use std::alloc::GlobalAlloc;
 use std::boxed::Box;
 // use std::marker::PhantomData;
+use std::fmt::Debug;
+use std::marker::PhantomData;
 use std::mem;
 use std::ptr::NonNull;
 
+// 节点
 struct Node<T> {
     next: Option<NonNull<Node<T>>>,
     prev: Option<NonNull<Node<T>>>,
@@ -89,7 +91,7 @@ impl<T> LinkedList<T> {
             node
         })
     }
-    #[inline]
+    // 移除中间元素
     unsafe fn unlink_node(&mut self, mut node: NonNull<Node<T>>) {
         let node = unsafe { node.as_mut() };
         match node.prev {
@@ -102,34 +104,6 @@ impl<T> LinkedList<T> {
         };
         self.len -= 1;
     }
-    // unsafe fn splice_nodes(
-    //     &mut self,
-    //     existing_prev: Option<NonNull<Node<T>>>,
-    //     existing_next: Option<NonNull<Node<T>>>,
-    //     mut splice_start: NonNull<Node<T>>,
-    //     mut splice_end: NonNull<Node<T>>,
-    //     splice_length: usize,
-    // ) {
-    //     if let Some(mut existing_prev) = existing_prev {
-    //         unsafe {
-    //             existing_prev.as_mut().next = Some(splice_start);
-    //         }
-    //     } else {
-    //         self.head = Some(splice_start);
-    //     }
-    //     if let Some(mut existing_next) = existing_next {
-    //         unsafe {
-    //             existing_next.as_mut().prev = Some(splice_end);
-    //         }
-    //     } else {
-    //         self.tail = Some(splice_end);
-    //     }
-    //     unsafe {
-    //         splice_start.as_mut().prev = existing_prev;
-    //         splice_end.as_mut().next = existing_next;
-    //     }
-    //     self.len += splice_length;
-    // }
 
     pub fn append(&mut self, other: &mut Self) {
         match self.tail {
@@ -158,5 +132,66 @@ impl<T> LinkedList<T> {
 impl<T> Default for LinkedList<T> {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+impl<T: std::fmt::Debug> LinkedList<T> {
+    pub fn print(&self) {
+        print!("[");
+        let mut current = self.head;
+        while let Some(node_ptr) = current {
+            unsafe {
+                let node = node_ptr.as_ref();
+                print!("{:?}", node.element);
+                current = node.next;
+                if current.is_some() {
+                    print!(", ");
+                }
+            }
+        }
+        println!("]");
+    }
+}
+
+// 迭代器打印
+pub struct Iter<'a, T> {
+    next: Option<NonNull<Node<T>>>,
+    _marker: PhantomData<&'a Node<T>>,
+}
+
+impl<T> LinkedList<T> {
+    pub fn iter(&self) -> Iter<'_, T> {
+        Iter {
+            next: self.head,
+            _marker: PhantomData,
+        }
+    }
+}
+impl<'a, T> Iterator for Iter<'a, T> {
+    type Item = &'a T;
+    fn next(&mut self) -> Option<Self::Item> {
+        self.next.map(|node_ptr| unsafe {
+            let node = node_ptr.as_ref();
+            self.next = node.next;
+            &node.element
+        })
+    }
+}
+
+impl<T: std::fmt::Display> std::fmt::Display for LinkedList<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "[")?;
+        let mut current = self.head;
+        while let Some(node_ptr) = current {
+            unsafe {
+                let node = node_ptr.as_ref();
+                node.element.fmt(f)?;
+                current = node.next;
+                if current.is_some() {
+                    write!(f, ", ")?;
+                }
+            }
+        }
+        write!(f, "]")
     }
 }
