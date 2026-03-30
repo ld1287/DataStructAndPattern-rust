@@ -9,7 +9,7 @@ use std::mem;
 use std::ptr::NonNull;
 
 // 节点
-struct Node<T> {
+pub struct Node<T> {
     next: Option<NonNull<Node<T>>>,
     prev: Option<NonNull<Node<T>>>,
     element: T,
@@ -21,11 +21,11 @@ pub struct LinkedList<T> {
 }
 
 impl<T> Node<T> {
-    fn new(element: T) -> Self {
+    pub fn new(element: T) -> Self {
         Node {
             next: None,
             prev: None,
-            element: element,
+            element,
         }
     }
 }
@@ -37,8 +37,13 @@ impl<T> LinkedList<T> {
             len: 0,
         }
     }
-    // 头插入
-    unsafe fn push_front_node(&mut self, node: NonNull<Node<T>>) {
+    /// 头插入
+    /// # Safety
+    /// 调用者必须保证：
+    /// - `node` 指向一个有效的、已正确初始化的 `Node<T>`。
+    /// - 该节点当前未链接到任何其他链表中。
+    /// - 调用期间不能有其他可变引用访问该节点
+    pub unsafe fn push_front_node(&mut self, node: NonNull<Node<T>>) {
         unsafe {
             (*node.as_ptr()).next = self.head;
             (*node.as_ptr()).prev = None;
@@ -51,9 +56,15 @@ impl<T> LinkedList<T> {
             self.len += 1;
         }
     }
-    // 头出链
-    fn pop_front_node(&mut self) -> Option<Box<Node<T>>> {
+
+    /// 头出链
+    /// # Safety
+    /// 调用者必须保证：
+    pub fn pop_front_node(&mut self) -> Option<Box<Node<T>>> {
         self.head.map(|node| unsafe {
+            // SAFETY:
+            // node.as_ptr() 是有效的，因为它来自 Box::into_raw ，且尚未释放
+            // 有独占访问权，因为没有其他引用存在
             let node = Box::from_raw(node.as_ptr());
             self.head = node.next;
             match self.head {
@@ -64,8 +75,10 @@ impl<T> LinkedList<T> {
             node
         })
     }
-    // 尾入链
-    unsafe fn push_back_node(&mut self, node: NonNull<Node<T>>) {
+    /// 尾入链
+    /// # Safety
+    /// 调用者必须保证：
+    pub unsafe fn push_back_node(&mut self, node: NonNull<Node<T>>) {
         unsafe {
             (*node.as_ptr()).next = None;
             (*node.as_ptr()).prev = self.tail;
@@ -79,7 +92,7 @@ impl<T> LinkedList<T> {
         }
     }
     // 尾出链
-    fn pop_back_node(&mut self) -> Option<Box<Node<T>>> {
+    pub fn pop_back_node(&mut self) -> Option<Box<Node<T>>> {
         self.tail.map(|node| unsafe {
             let node = Box::from_raw(node.as_ptr());
             self.tail = node.prev;
@@ -91,8 +104,10 @@ impl<T> LinkedList<T> {
             node
         })
     }
-    // 移除中间元素
-    unsafe fn unlink_node(&mut self, mut node: NonNull<Node<T>>) {
+    /// 移除中间元素
+    /// # Safety
+    /// 调用者必须保证：
+    pub unsafe fn unlink_node(&mut self, mut node: NonNull<Node<T>>) {
         let node = unsafe { node.as_mut() };
         match node.prev {
             Some(prev) => unsafe { (*prev.as_ptr()).next = node.next },
@@ -105,7 +120,9 @@ impl<T> LinkedList<T> {
         self.len -= 1;
     }
 
-    pub fn append(&mut self, other: &mut Self) {
+    /// # Safety
+    /// 调用者必须保证：
+    pub unsafe fn append(&mut self, other: &mut Self) {
         match self.tail {
             None => mem::swap(self, other),
             Some(mut tail) => {
@@ -126,6 +143,76 @@ impl<T> LinkedList<T> {
     }
     pub fn len(&self) -> usize {
         self.len
+    }
+
+    /// 获取指定索引的可变引用
+    /// # Safety
+    /// 调用者必须保证：
+    pub fn get_mut(&mut self, index: usize) -> Option<&mut T> {
+        if index >= self.len {
+            return None;
+        }
+        let mut current = self.head;
+        let mut i = 0;
+        while let Some(node_ptr) = current {
+            if i == index {
+                unsafe { return Some(&mut (*node_ptr.as_ptr()).element) }
+            }
+            unsafe {
+                current = (*node_ptr.as_ptr()).next;
+                i += 1;
+            }
+        }
+        None
+    }
+
+    /// 替换指定索引的元素
+    /// # Safety
+    /// 调用者必须保证：
+    pub fn set(&mut self, index: usize, value: T) -> Option<T> {
+        if index >= self.len {
+            return None;
+        }
+        let mut current = self.head;
+        let mut i = 0;
+        while let Some(node_ptr) = current {
+            if i == index {
+                unsafe {
+                    let node = &mut (*node_ptr.as_ptr());
+                    let old = mem::replace(&mut node.element, value);
+                    return Some(old);
+                }
+            }
+            unsafe { current = (*node_ptr.as_ptr()).next }
+            i += 1;
+        }
+        None
+    }
+}
+
+// 创建一个包含指定元素的节点，并返回其NonNull指针
+/// # Safety
+/// 调用者必须保证：
+pub unsafe fn make_node<T>(elem: T) -> NonNull<Node<T>> {
+    let boxed = Box::new(Node::new(elem));
+    unsafe { NonNull::new_unchecked(Box::into_raw(boxed)) }
+}
+
+impl<T: std::fmt::Display> std::fmt::Display for LinkedList<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "[")?;
+        let mut current = self.head;
+        while let Some(node_ptr) = current {
+            unsafe {
+                let node = node_ptr.as_ref();
+                node.element.fmt(f)?;
+                current = node.next;
+                if current.is_some() {
+                    write!(f, ", ")?;
+                }
+            }
+        }
+        write!(f, "]")
     }
 }
 
@@ -175,23 +262,5 @@ impl<'a, T> Iterator for Iter<'a, T> {
             self.next = node.next;
             &node.element
         })
-    }
-}
-
-impl<T: std::fmt::Display> std::fmt::Display for LinkedList<T> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "[")?;
-        let mut current = self.head;
-        while let Some(node_ptr) = current {
-            unsafe {
-                let node = node_ptr.as_ref();
-                node.element.fmt(f)?;
-                current = node.next;
-                if current.is_some() {
-                    write!(f, ", ")?;
-                }
-            }
-        }
-        write!(f, "]")
     }
 }

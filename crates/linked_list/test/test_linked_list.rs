@@ -3,13 +3,8 @@ mod tests {
     use crate::LinkedList;
     use crate::Node;
     // use std::boxed;
+    use crate::make_node;
     use std::ptr::NonNull;
-
-    // 创建一个包含指定元素的节点，并返回其NonNull指针
-    unsafe fn make_node<T>(elem: T) -> NonNull<Node<T>> {
-        let boxed = Box::new(Node::new(elem));
-        unsafe { NonNull::new_unchecked(Box::into_raw(boxed)) }
-    }
 
     #[test]
     fn test_new() {
@@ -91,7 +86,9 @@ mod tests {
                 list2.push_front_node(make_node(i));
             }
         }
-        list1.append(&mut list2);
+        unsafe {
+            list1.append(&mut list2);
+        }
         assert_eq!(list1.len(), 6);
         assert!(list2.is_empty());
         assert_eq!(list2.len(), 0);
@@ -121,7 +118,9 @@ mod tests {
             }
         }
         let len1 = list1.len();
-        list1.append(&mut list2);
+        unsafe {
+            list1.append(&mut list2);
+        }
         assert_eq!(list1.len(), len1);
         assert!(list2.is_empty());
         while list1.pop_front_node().is_some() {}
@@ -254,5 +253,30 @@ mod tests {
             }
         }
         println!("{}", list);
+    }
+
+    #[test]
+    fn test_get_mut() {
+        let mut list = LinkedList::new();
+        unsafe {
+            for i in 0..5 {
+                list.push_front_node(make_node(i));
+            }
+        }
+        if let Some(value) = list.get_mut(2) {
+            *value *= 20;
+        };
+        list.print();
+    }
+    #[test]
+    fn test_set() {
+        let mut list = LinkedList::new();
+        unsafe {
+            for i in 0..5 {
+                list.push_front_node(make_node(i));
+            }
+        }
+        list.set(2, 40);
+        list.print();
     }
 }
