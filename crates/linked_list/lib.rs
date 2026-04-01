@@ -2,8 +2,6 @@
 mod test_linked_list;
 
 use std::boxed::Box;
-// use std::marker::PhantomData;
-use std::fmt::Debug;
 use std::marker::PhantomData;
 use std::mem;
 use std::ptr::NonNull;
@@ -14,6 +12,7 @@ pub struct Node<T> {
     prev: Option<NonNull<Node<T>>>,
     element: T,
 }
+
 pub struct LinkedList<T> {
     head: Option<NonNull<Node<T>>>,
     tail: Option<NonNull<Node<T>>>,
@@ -91,7 +90,10 @@ impl<T> LinkedList<T> {
             self.len += 1;
         }
     }
-    // 尾出链
+
+    /// 尾出链
+    /// # Safety
+    /// 调用者必须保证：
     pub fn pop_back_node(&mut self) -> Option<Box<Node<T>>> {
         self.tail.map(|node| unsafe {
             let node = Box::from_raw(node.as_ptr());

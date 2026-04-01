@@ -1,10 +1,8 @@
 #[cfg(test)]
 mod tests {
     use crate::LinkedList;
-    use crate::Node;
     // use std::boxed;
     use crate::make_node;
-    use std::ptr::NonNull;
 
     #[test]
     fn test_new() {
