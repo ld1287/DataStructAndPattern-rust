@@ -26,18 +26,18 @@ impl Directory {
             .map(|child| child.borrow().size())
             .sum()
     }
-    // 添加自定义迭代器
+    // 添加自定义迭代器，使用迭代器遍历组合树
     // 遍历整个文件系统并打印所有文件和目录的名称
     fn traverse(&self) {
         for child in &self.children {
             match &*child.borrow() {
-                Node::File(file) => println!("File: {}", file.name),
+                Node::File(file) => println!("文件: {}", file.name),
                 Node::Directory(dir) => {
-                    println!("Directory: {}", dir.name);
+                    println!("目录: {}", dir.name);
                     dir.traverse();
                 }
                 Node::Symlink(link) => {
-                    println!("Symlink: {} -> {}", link.name, link.target.borrow().name())
+                    println!("符号链接: {} -> {}", link.name, link.target.borrow().name())
                 }
             }
         }

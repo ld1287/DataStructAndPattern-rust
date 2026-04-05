@@ -34,11 +34,9 @@
 /// ```
 ///
 /// 跳过 `username()` 或 `email()` 直接调用后续方法，编译器会直接报错。
-
 // ─────────────────────────────────────────────
 // 最终产品
 // ─────────────────────────────────────────────
-
 /// 最终产品：一个用户信息对象。
 ///
 /// - `username` 和 `email` 是**必填字段**，类型为 `String`（非 Option），
@@ -46,10 +44,10 @@
 /// - `age` 和 `bio` 是**可选字段**，类型为 `Option<T>`，
 ///   表示用户可以不提供这些信息，值为 `None` 是完全合法的状态。
 struct User {
-    username: String,      // 用户名（必填，唯一标识用户）
-    email: String,         // 电子邮箱（必填，用于通知和登录）
-    age: Option<u8>,       // 年龄（可选，u8 范围 0~255，足够表示人类年龄）
-    bio: Option<String>,   // 个人简介（可选，自由文本描述）
+    username: String,    // 用户名（必填，唯一标识用户）
+    email: String,       // 电子邮箱（必填，用于通知和登录）
+    age: Option<u8>,     // 年龄（可选，u8 范围 0~255，足够表示人类年龄）
+    bio: Option<String>, // 个人简介（可选，自由文本描述）
 }
 
 // ─────────────────────────────────────────────
@@ -235,11 +233,11 @@ impl UserBuilder<FinalStep> {
 #[test]
 fn test_user() {
     let user = UserBuilder::new()
-        .username("john_doe")            // 必填步骤一：设置用户名
-        .email("john@example.com")       // 必填步骤二：设置邮箱
-        .age(30)                         // 可选：设置年龄（FinalStep，顺序任意）
-        .bio("Software developer")       // 可选：设置简介（FinalStep，顺序任意）
-        .build();                        // 构建 User，age 和 bio 均已设置
+        .username("john_doe") // 必填步骤一：设置用户名
+        .email("john@example.com") // 必填步骤二：设置邮箱
+        .age(30) // 可选：设置年龄（FinalStep，顺序任意）
+        .bio("Software developer") // 可选：设置简介（FinalStep，顺序任意）
+        .build(); // 构建 User，age 和 bio 均已设置
 
     println!("user created: {} ({})", user.username, user.email);
 }

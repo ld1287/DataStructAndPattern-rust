@@ -26,9 +26,12 @@ impl Subject {
     async fn notify(&self) {
         for observer in &self.obervers {
             let observer = observer.lock().unwrap();
-            if let Err(e) = observer.update(self.state.clone()).await {
+            // if let Err(e) = observer.update(self.state.clone()).await {
+            //     eprintln!("Failed to update observer: {}", e);
+            // }
+            let _ = observer.update(self.state.clone()).await.map_err(|e| {
                 eprintln!("Failed to update observer: {}", e);
-            }
+            });
         }
     }
     async fn set_state(&mut self, state: &str) {

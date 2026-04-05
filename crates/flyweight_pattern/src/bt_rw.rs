@@ -136,6 +136,11 @@ impl ButtonFactory {
     }
 }
 
+impl Default for ButtonFactory {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 // ─────────────────────────────────────────────
 // 单元测试
 // ─────────────────────────────────────────────

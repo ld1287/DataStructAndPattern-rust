@@ -5,7 +5,6 @@
 /// - 目录的子节点通过 `Vec<Rc<RefCell<Node>>>` 存储，支持多所有者（`Rc`）与内部可变性（`RefCell`）。
 /// - `FileSystemNode` trait 抽象出所有节点共有的行为（获取名称、计算大小），
 ///   让调用方可以用统一的接口操作文件或目录，无需关心具体类型。
-
 use std::cell::RefCell; // 提供运行时内部可变性，允许在不可变引用下修改内部数据
 use std::rc::Rc; // 提供引用计数智能指针，允许同一节点被多个父节点共享所有权
 
@@ -110,16 +109,16 @@ impl FileSystemNode for Node {
     /// 通过模式匹配，将调用分发到对应变体，返回节点名称。
     fn name(&self) -> &str {
         match self {
-            Node::File(file) => &file.name,           // 文件：返回文件名
-            Node::Directory(dir) => &dir.name,        // 目录：返回目录名
+            Node::File(file) => &file.name,    // 文件：返回文件名
+            Node::Directory(dir) => &dir.name, // 目录：返回目录名
         }
     }
 
     /// 通过模式匹配，将调用分发到对应变体，返回节点大小。
     fn size(&self) -> u64 {
         match self {
-            Node::File(file) => file.size,            // 文件：直接返回文件大小
-            Node::Directory(dir) => dir.size(),       // 目录：递归累加子节点大小
+            Node::File(file) => file.size,      // 文件：直接返回文件大小
+            Node::Directory(dir) => dir.size(), // 目录：递归累加子节点大小
         }
     }
 }
@@ -145,7 +144,7 @@ fn test_file() {
 
     // ── 创建目录并添加子节点 ──────────────────────────────────────────
     let mut directory = Directory {
-        name: String::from("documents"),
+        name: String::from("文档"),
         children: vec![], // 初始为空目录
     };
     directory.add_child(file1); // 将 file1 加入目录
@@ -159,7 +158,7 @@ fn test_file() {
     // root.borrow() 获取 RefCell 的不可变借用，然后调用 trait 方法。
     // 预期输出：Total size of 'documents':4600
     println!(
-        "Total size of '{}':{}",
+        "总大小 '{}':{}",
         root.borrow().name(), // 获取根目录名称 → "documents"
         root.borrow().size()  // 递归计算总大小 → 1200 + 3400 = 4600
     );

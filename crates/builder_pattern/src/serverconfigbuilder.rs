@@ -13,11 +13,9 @@
 /// 1. 用一个中间体（Builder）暂存所有参数，字段类型均为 `Option<T>`
 /// 2. 通过链式 setter 方法逐步填充参数
 /// 3. 最终调用 `build()` 统一校验并生成目标对象
-
-// ============================================================
-//  数据结构定义
-// ============================================================
-
+/// ============================================================
+///  数据结构定义
+/// ============================================================
 /// 代表一份完整的服务器运行配置。
 ///
 /// 该结构体由 [`ServerConfigBuilder`] 构建，构建成功后即可直接用于
@@ -182,10 +180,10 @@ impl ServerConfigBuilder {
         // 任意一个为 None 时，整个模式匹配失败，进入 else 分支
         if let (Some(ip), Some(port), Some(use_https)) = (self.ip, self.port, self.use_https) {
             Ok(ServerConfig {
-                ip,                                         // 必填：已解构绑定
-                port,                                       // 必填：已解构绑定
-                max_connections: self.max_connections,      // 可选：直接透传 Option<u32>
-                use_https,                                  // 必填：已解构绑定
+                ip,                                    // 必填：已解构绑定
+                port,                                  // 必填：已解构绑定
+                max_connections: self.max_connections, // 可选：直接透传 Option<u32>
+                use_https,                             // 必填：已解构绑定
             })
         } else {
             // 至少一个必填字段为 None，返回错误
@@ -206,11 +204,11 @@ impl ServerConfigBuilder {
 fn test_serverconfigbuilder() {
     // 链式调用建造者，依次设置所有配置项
     let config = ServerConfigBuilder::new()
-        .ip("192.168.1.1")        // 设置 IP 地址
-        .port(8080)               // 设置端口
-        .max_connections(100)     // 设置最大连接数（可选）
-        .use_https(true)          // 启用 HTTPS
-        .build();                 // 校验并构建，返回 Result<ServerConfig, &str>
+        .ip("192.168.1.1") // 设置 IP 地址
+        .port(8080) // 设置端口
+        .max_connections(100) // 设置最大连接数（可选）
+        .use_https(true) // 启用 HTTPS
+        .build(); // 校验并构建，返回 Result<ServerConfig, &str>
 
     // 模式匹配处理构建结果
     match config {

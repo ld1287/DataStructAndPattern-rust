@@ -1,3 +1,4 @@
+#[allow(dead_code)]
 // 邮箱
 trait EmailNotification {
     fn send_email(&self, recipient: &str, message: &str);

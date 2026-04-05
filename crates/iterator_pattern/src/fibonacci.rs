@@ -14,13 +14,18 @@ impl Fibonacci {
         }
     }
 }
-
+impl Default for Fibonacci {
+    fn default() -> Self {
+        Fibonacci::new()
+    }
+}
 impl Iterator for Fibonacci {
     type Item = u64;
     fn next(&mut self) -> Option<Self::Item> {
         let new_value = self.current;
         self.current = self.next;
-        self.next = new_value + self.next;
+        // self.next = new_value + self.next;
+        self.next += new_value;
         Some(new_value)
     }
 }

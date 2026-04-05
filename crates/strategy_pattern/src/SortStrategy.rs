@@ -53,11 +53,13 @@ impl Context {
     }
 }
 
+#[allow(unused)]
 enum SortAlgorithm {
     BubbleSort,
     QuickSort,
 }
 
+#[allow(unused)]
 impl SortAlgorithm {
     fn sort(&self, data: &mut [i32]) {
         match self {

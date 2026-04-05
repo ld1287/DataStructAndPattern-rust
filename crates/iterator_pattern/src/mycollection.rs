@@ -7,7 +7,7 @@ pub struct MyCollection<T> {
 
 impl<T> MyCollection<T> {
     pub fn new(items: Vec<T>) -> Self {
-        MyCollection { items: items }
+        MyCollection { items }
     }
 }
 

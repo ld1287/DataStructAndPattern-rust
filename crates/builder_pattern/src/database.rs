@@ -25,11 +25,9 @@
 ///
 /// 每个阶段的方法**只存在于对应的构建器类型上**，
 /// 跳步或乱序调用会在编译期直接报错。
-
 // ─────────────────────────────────────────────
 // 最终产品
 // ─────────────────────────────────────────────
-
 /// 最终产品：一个完整配置的数据库连接描述符。
 ///
 /// 所有字段均为非 `Option` 类型，保证构建完成后配置状态完全确定，
@@ -134,9 +132,9 @@ impl AuthBuilder {
     /// - `pasword`：登录密码（注意：参数名与结构体字段名保持一致，均有拼写错误）
     fn credentials(self, user: &str, pasword: &str) -> ConnectionBuilder {
         ConnectionBuilder {
-            host: self.host,            // 从当前阶段转移 host
-            port: self.port,            // 从当前阶段转移 port
-            user: user.to_string(),     // 新收集：用户名
+            host: self.host,              // 从当前阶段转移 host
+            port: self.port,              // 从当前阶段转移 port
+            user: user.to_string(),       // 新收集：用户名
             pasword: pasword.to_string(), // 新收集：密码
         }
         // self（AuthBuilder）在此被消费，构建流程推进到 ConnectionBuilder
@@ -185,10 +183,10 @@ impl ConnectionBuilder {
 /// 每一步返回的类型不同，编译器会阻止任何乱序或跳步调用。
 #[test]
 fn test_database() {
-    let db = ConfigBuilder::new()           // 阶段一起点：ConfigBuilder
-        .host_port("localhost", 5432)        // → AuthBuilder（携带 host + port）
-        .credentials("admin", "secret")      // → ConnectionBuilder（携带 host + port + user + password）
-        .connection_pool_size(10);           // → Database（完整产品，连接池大小为 10）
+    let db = ConfigBuilder::new() // 阶段一起点：ConfigBuilder
+        .host_port("localhost", 5432) // → AuthBuilder（携带 host + port）
+        .credentials("admin", "secret") // → ConnectionBuilder（携带 host + port + user + password）
+        .connection_pool_size(10); // → Database（完整产品，连接池大小为 10）
 
     println!(
         "Database configured: {}:{} with user {}",

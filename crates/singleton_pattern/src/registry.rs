@@ -24,5 +24,10 @@ impl Registry {
     }
 }
 
+impl Default for Registry {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 pub struct ConfigManager;
 impl Singleton for ConfigManager {}

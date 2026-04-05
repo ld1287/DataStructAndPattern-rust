@@ -23,11 +23,9 @@
 ///
 /// 如果尝试跳过某一步，例如 `CarBuilder::new().color("Red")`，编译器会直接报错：
 /// `no method named 'color' found for type 'CarBuilder<ModelStep>'`
-
 // ─────────────────────────────────────────────
 // 产品结构体
 // ─────────────────────────────────────────────
-
 /// 最终产品：一辆完整的汽车。
 ///
 /// 所有字段均为非 `Option` 类型，保证构建完成后状态完全确定。
@@ -41,7 +39,6 @@ struct Car {
 // ─────────────────────────────────────────────
 // 步骤标记类型（Typestate Markers）
 // ─────────────────────────────────────────────
-
 /// 步骤标记 trait：作为所有步骤类型的公共约束。
 ///
 /// 本身不含任何方法，仅用于在类型系统中标识"这是一个合法的构建步骤"。
@@ -217,11 +214,11 @@ impl CarBuilder<DoorsStep> {
 #[test]
 fn test_car2() {
     let car = CarBuilder::new() // CarBuilder<ModelStep>：只能调用 model()
-        .model("Sedan")         // CarBuilder<ColorStep>：只能调用 color()
-        .color("Red")           // CarBuilder<EngineStep>：只能调用 engine()
-        .engine("V6")           // CarBuilder<DoorsStep>：可调用 doors() 或 build()
-        .doors(4)               // CarBuilder<DoorsStep>：仍可调用 build()
-        .build();               // Car：构建完成
+        .model("Sedan") // CarBuilder<ColorStep>：只能调用 color()
+        .color("Red") // CarBuilder<EngineStep>：只能调用 engine()
+        .engine("V6") // CarBuilder<DoorsStep>：可调用 doors() 或 build()
+        .doors(4) // CarBuilder<DoorsStep>：仍可调用 build()
+        .build(); // Car：构建完成
 
     println!(
         "Car build: {} {} with {} engine and {} doors",

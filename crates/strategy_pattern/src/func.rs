@@ -12,6 +12,7 @@ fn test_fix() {
     println!("{}", fact_rec(5))
 }
 
+#[allow(unused_imports)]
 use std::rc::Rc;
 // 使用策略模式
 /// 递归策略：给定递归调用接口和输入，返回计算结果

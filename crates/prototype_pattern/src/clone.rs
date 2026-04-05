@@ -1,7 +1,8 @@
 use std::fs::File;
-use std::io::{self, Read, Write};
+// use std::io::{self, Read, Write};
 use std::sync::{Arc, Mutex};
 
+#[allow(unused)]
 struct FileManager {
     file: Arc<Mutex<File>>, // 共享文件句柄
     data: String,
