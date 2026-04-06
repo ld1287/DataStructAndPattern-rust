@@ -7,5 +7,9 @@ members = [
     "crates/strategy_pattern",
     "crates/factory_pattern",
     "crates/abstract_Factory_pattern",
-    "crates/builder_pattern", "crates/composite_pattern", "crates/flyweight_pattern", "crates/observer_pattern", "crates/prototype_pattern",
+    "crates/builder_pattern",
+    "crates/composite_pattern",
+    "crates/flyweight_pattern",
+    "crates/observer_pattern",
+    "crates/prototype_pattern",
 ]
