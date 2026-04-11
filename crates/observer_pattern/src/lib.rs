@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 // 观察者模式
 pub mod notification;
 pub mod observer;
@@ -20,7 +21,7 @@ impl Subject {
     fn attach(&mut self, observer: Box<dyn Observer>) {
         self.observers.push(observer)
     }
-    fn detach(&mut self, observer: &Box<dyn Observer>) {
+    fn detach(&mut self, observer: Box<dyn Observer>) {
         self.observers
             .retain(|o| !std::ptr::eq(o.as_ref(), observer.as_ref()));
     }

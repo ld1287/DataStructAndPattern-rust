@@ -1,5 +1,5 @@
 [package]
-name = "abstract_Factory_pattern"
+name = "abstract_factory_pattern"
 version = "0.1.0"
 edition = "2024"
 

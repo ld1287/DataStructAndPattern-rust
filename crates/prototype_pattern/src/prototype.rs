@@ -27,6 +27,6 @@ impl Prototype for Square {
 fn pro() {
     let circle = Circle { radius: 10 };
     let square = Square { side: 20 };
-    let clone_circle = circle.clone_box();
-    let clone_square = square.clone_box();
+    let _clone_circle = circle.clone_box();
+    let _clone_square = square.clone_box();
 }

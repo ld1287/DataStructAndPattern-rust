@@ -8,10 +8,10 @@
 /// - 对象的创建需要多个步骤或参数
 /// - 部分参数是可选的，需要灵活组合
 /// - 希望通过链式调用（Method Chaining）提升代码可读性
-// ============================================================
-//  数据结构定义
-// ============================================================
-/// 代表一辆已完成构建的汽车。
+//   ============================================================
+//    数据结构定义
+//   ============================================================
+///   代表一辆已完成构建的汽车。
 ///
 /// 该结构体的所有字段均为必填项，不能直接实例化——
 /// 应通过 [`CarBuilder`] 来构造，以保证字段完整性。
@@ -40,6 +40,14 @@ struct CarBuilder {
     engine: Option<String>,
     /// 可选的车门数量
     doors: Option<u8>,
+}
+
+#[derive(Debug)]
+enum BuildError {
+    MissingModel,
+    MissingColor,
+    MissingEngine,
+    MissingDoors,
 }
 
 // ============================================================
@@ -129,24 +137,59 @@ impl CarBuilder {
     ///
     /// assert!(result.is_ok());
     /// ```
-    fn build(self) -> Result<Car, &'static str> {
-        // 校验：所有必填字段必须已设置
-        if self.model.is_some()
-            && self.color.is_some()
-            && self.engine.is_some()
-            && self.doors.is_some()
-        {
-            // 所有字段均有值，安全地 unwrap 并构造 Car
-            Ok(Car {
-                model: self.model.unwrap(),
-                color: self.color.unwrap(),
-                engine: self.engine.unwrap(),
-                doors: self.doors.unwrap(),
-            })
-        } else {
-            // 存在缺失字段，返回错误信息
-            Err("Missing fields")
-        }
+    fn build(self) -> Result<Car, BuildError> {
+        // unnecessary_unwrap
+        // // 校验：所有必填字段必须已设置
+        // if self.model.is_some()
+        //     && self.color.is_some()
+        //     && self.engine.is_some()
+        //     && self.doors.is_some()
+        // {
+        //     // 所有字段均有值，安全地 unwrap 并构造 Car
+        //     Ok(Car {
+        //         model: self.model.unwrap(),
+        //         color: self.color.unwrap(),
+        //         engine: self.engine.unwrap(),
+        //         doors: self.doors.unwrap(),
+        //     })
+        // } else {
+        //     // 存在缺失字段，返回错误信息
+        //     Err("Missing fields")
+        // }
+
+        // rust 1.65 version
+        // let CarBuilder {
+        //     model,
+        //     color,
+        //     engine,
+        //     doors,
+        // } = self;
+
+        // let Some(model) = model else {
+        //     return Err("Missing model");
+        // };
+        // let Some(color) = color else {
+        //     return Err("Missing color");
+        // };
+        // let Some(engine) = engine else {
+        //     return Err("Missing engine");
+        // };
+        // let Some(doors) = doors else {
+        //     return Err("Missing doors");
+        // };
+
+        // Ok(Car {
+        //     model,
+        //     color,
+        //     engine,
+        //     doors,
+        // })
+        Ok(Car {
+            model: self.model.ok_or(BuildError::MissingModel)?,
+            color: self.color.ok_or(BuildError::MissingColor)?,
+            engine: self.engine.ok_or(BuildError::MissingEngine)?,
+            doors: self.doors.ok_or(BuildError::MissingDoors)?,
+        })
     }
 }
 
@@ -158,7 +201,8 @@ impl CarBuilder {
 ///
 /// 通过 `CarBuilder` 链式调用依次设置各属性，
 /// 最后调用 `build()` 完成构建并通过模式匹配处理成功/失败两种情况。
-fn main() {
+#[test]
+fn test_car1() {
     // 使用建造者模式链式构建一辆汽车：
     //   1. CarBuilder::new()  —— 创建空白建造者
     //   2. .model("Sedan")    —— 设置车型
@@ -181,6 +225,8 @@ fn main() {
             c.color, c.model, c.engine, c.doors
         ),
         // 构建失败：打印错误原因（例如缺少必填字段）
-        Err(e) => println!("Failed to build car: {}", e),
+        Err(e) => {
+            println!("构建失败:{:?}", e);
+        }
     }
 }

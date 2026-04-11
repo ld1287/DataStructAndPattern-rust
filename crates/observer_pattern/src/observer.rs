@@ -1,5 +1,3 @@
-use crate::observer;
-
 trait Observer {
     fn update(&self, state: &str);
 }
@@ -28,7 +26,7 @@ impl Subject {
     }
 
     fn set_state(&mut self, state: &str) {
-        self.state = self.state.to_string();
+        self.state = state.to_string();
         self.notify();
     }
 }

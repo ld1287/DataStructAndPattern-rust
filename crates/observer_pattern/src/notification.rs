@@ -1,7 +1,6 @@
+#![allow(unused)]
 use std::sync::{Arc, Mutex};
 use std::thread;
-
-use crate::observer;
 
 #[derive(Clone, Debug)]
 enum Notification {

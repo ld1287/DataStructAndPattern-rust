@@ -1,3 +1,5 @@
+#![allow(unused)]
+#![allow(clippy::doc_overindented_list_items)]
 /// 享元模式（Flyweight Pattern）— 基于 RwLock 的线程安全实现
 ///
 /// 核心思想：
@@ -9,7 +11,7 @@
 /// 本模块使用 `RwLock<HashMap>` + `Arc` 实现线程安全的享元工厂：
 /// - `Arc`  ：允许多线程共享同一享元实例的所有权，无需复制数据。
 /// - `RwLock`：允许多个线程同时持有读锁（并发读），写锁独占（创建新享元时才加写锁），
-///            比 `Mutex` 在读多写少场景下性能更优。
+///              比 `Mutex` 在读多写少场景下性能更优。
 use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
 use std::thread;

@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 // 原型模式
 pub mod clone;
 pub mod config;

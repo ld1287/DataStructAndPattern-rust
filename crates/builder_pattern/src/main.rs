@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 // 建造者模式
 
 pub mod car;
