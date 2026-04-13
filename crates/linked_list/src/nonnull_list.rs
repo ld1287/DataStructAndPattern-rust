@@ -1,6 +1,3 @@
-#[path = "test/test_linked_list.rs"]
-mod test_linked_list;
-
 use std::boxed::Box;
 use std::marker::PhantomData;
 use std::mem;
@@ -8,15 +5,15 @@ use std::ptr::NonNull;
 
 // 节点
 pub struct Node<T> {
-    next: Option<NonNull<Node<T>>>,
-    prev: Option<NonNull<Node<T>>>,
-    element: T,
+    pub next: Option<NonNull<Node<T>>>,
+    pub prev: Option<NonNull<Node<T>>>,
+    pub element: T,
 }
 
 pub struct LinkedList<T> {
-    head: Option<NonNull<Node<T>>>,
-    tail: Option<NonNull<Node<T>>>,
-    len: usize,
+    pub head: Option<NonNull<Node<T>>>,
+    pub tail: Option<NonNull<Node<T>>>,
+    pub len: usize,
 }
 
 impl<T> Node<T> {

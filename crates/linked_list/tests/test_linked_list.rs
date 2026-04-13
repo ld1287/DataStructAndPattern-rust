@@ -1,9 +1,7 @@
 #[cfg(test)]
 mod tests {
-    use crate::LinkedList;
-    // use std::boxed;
-    use crate::make_node;
-
+    use linked_list::nonnull_list::LinkedList;
+    use linked_list::nonnull_list::make_node;
     #[test]
     fn test_new() {
         let list: LinkedList<i32> = LinkedList::new();
