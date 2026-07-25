@@ -12,5 +12,5 @@ members = [
     "crates/flyweight_pattern",
     "crates/observer_pattern",
     "crates/prototype_pattern",
-    "crates/template_method_pattern",
+    "crates/template_method_pattern", "crates/Interpreter",
 ]
